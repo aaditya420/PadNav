@@ -1,0 +1,68 @@
+name: Bug report
+description: Something doesn't work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report this! Please check the [troubleshooting section](https://github.com/aaditya420/PadNav#troubleshooting) first.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open the menu with the Xbox button
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: PadNav version
+      description: Shown in Settings → Apps → Installed apps, or the file version of PadNav.exe.
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and build
+      placeholder: Windows 11 24H2 (26100)
+    validations:
+      required: true
+  - type: dropdown
+    id: controller
+    attributes:
+      label: Controller and connection
+      options:
+        - Xbox controller over Bluetooth
+        - Xbox controller with USB cable
+        - Xbox controller with Xbox Wireless Adapter
+        - Other XInput controller
+        - Not controller related
+    validations:
+      required: true
+  - type: dropdown
+    id: elevated
+    attributes:
+      label: Is PadNav running as admin?
+      description: The tray tooltip says "PadNav (admin)" when it is.
+      options:
+        - "Yes"
+        - "No"
+        - Not sure
+  - type: textarea
+    id: log
+    attributes:
+      label: Log excerpt
+      description: |
+        Relevant lines from `%LOCALAPPDATA%\PadNav\padnav.log` (tray → Open log). For controller problems, create an empty
+        file `%LOCALAPPDATA%\PadNav\debug-input`, reproduce the problem, then delete the file. Remove anything private.
+      render: text

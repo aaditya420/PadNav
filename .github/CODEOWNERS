@@ -1,0 +1,7 @@
+# Default reviewers for everything in the repository.
+* @aaditya420
+
+# Changes to CI, release automation and repository settings need a maintainer's eyes.
+/.github/ @aaditya420
+/build/ @aaditya420
+/installer/ @aaditya420

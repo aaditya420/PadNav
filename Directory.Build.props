@@ -1,0 +1,29 @@
+<Project>
+  <!-- Settings shared by every project in the repository. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- Needed for IDE0005 (unused usings) on build; not every member needs a doc comment. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <TreatWarningsAsErrors Condition="'$(Configuration)' == 'Release'">true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <!-- .NET 11 with the latest Windows SDK projection (WinRT APIs such as Windows.Gaming.Input);
+         still runs on Windows 10 version 2004 (build 19041) and later. -->
+    <PadNavTargetFramework>net11.0-windows10.0.26100.0</PadNavTargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <Product>PadNav</Product>
+    <Authors>aaditya420 and PadNav contributors</Authors>
+    <Copyright>Copyright (c) 2026 aaditya420 and PadNav contributors</Copyright>
+    <RepositoryUrl>https://github.com/aaditya420/PadNav</RepositoryUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </PropertyGroup>
+</Project>

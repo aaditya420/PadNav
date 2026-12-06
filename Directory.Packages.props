@@ -1,0 +1,15 @@
+<Project>
+  <!-- Central package management: every NuGet version lives here (kept current by Dependabot). -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <PackageVersion Include="System.Diagnostics.PerformanceCounter" Version="11.0.0" />
+    <PackageVersion Include="System.Management" Version="11.0.0" />
+  </ItemGroup>
+  <ItemGroup Label="Tests">
+    <!-- xUnit v3 runs on Microsoft.Testing.Platform (enabled for `dotnet test` in global.json). -->
+    <PackageVersion Include="xunit.v3" Version="4.0.4" />
+  </ItemGroup>
+</Project>

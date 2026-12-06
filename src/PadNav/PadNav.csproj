@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The WPF app: overlay windows, tray icon and the composition root. Logic lives in PadNav.Core. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>$(PadNavTargetFramework)</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <RootNamespace>PadNav</RootNamespace>
+    <AssemblyName>PadNav</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\padnav.ico</ApplicationIcon>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <!-- DPI awareness is declared in app.manifest on purpose (WPF app; the WinForms analyzer doesn't apply). -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <!-- Don't ship XML doc files with the app. -->
+    <PublishDocumentationFile>false</PublishDocumentationFile>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\PadNav.Core\PadNav.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\padnav.ico" />
+  </ItemGroup>
+
+</Project>
