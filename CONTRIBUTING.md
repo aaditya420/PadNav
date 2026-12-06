@@ -90,8 +90,9 @@ that fails without the fix.
    [Conventional Commits](https://www.conventionalcommits.org/)** because it becomes the squash-commit message:
    `feat(stats): show PCIe link width`, `fix(input): release Alt after switching windows`, `docs: add Plex tile example`.
    Allowed types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
-3. Add a line under **Unreleased** in `CHANGELOG.md` for anything users will notice.
-4. Open the pull request and fill in the template. Draft PRs are welcome for early feedback.
+3. Open the pull request and fill in the template. Draft PRs are welcome for early feedback.
+
+The PR title matters beyond style: it decides whether merging releases a new version (see [Releasing](#releasing)).
 
 ### What must pass before merging
 
@@ -109,17 +110,22 @@ that fails without the fix.
 Plus: the branch must be up to date with `main`, all review conversations resolved, and **one approving review** from a
 code owner. New pushes dismiss earlier approvals.
 
-## Releasing (maintainers)
+## Releasing
 
-1. Move the **Unreleased** entries in `CHANGELOG.md` under a new version heading and update the compare links
-   (via a normal PR).
-2. Tag the merge commit and push the tag:
-   ```powershell
-   git tag -a v0.2.0 -m "PadNav 0.2.0"
-   git push origin v0.2.0
-   ```
-3. The **Release** workflow runs the tests, builds the installer, portable zip and checksums, signs build provenance, and
-   publishes a GitHub release with notes taken from the changelog. Tags with a suffix (`v0.2.0-beta.1`) become pre-releases.
+Releases are fully automatic — nobody tags or uploads anything. After every merge to `main`, the **Release** workflow
+looks at the commit titles since the last release (`build/next-release.ps1`):
+
+| Merged PR title | New version |
+|---|---|
+| `fix: …`, `perf: …` | patch (0.1.0 → 0.1.1) |
+| `feat: …` | minor (0.1.0 → 0.2.0) |
+| `feat!: …` or a `BREAKING CHANGE:` footer | major (minor while the version is 0.x) |
+| `docs:`, `ci:`, `build:`, `chore:`, `refactor:`, `test:`, `style:` | no release |
+
+When a release is due it runs the tests, builds the installer, portable zip and checksums, signs build provenance,
+creates the `vX.Y.Z` tag and publishes the GitHub release with notes grouped from the commit titles. Several merges
+before a release simply accumulate into the next one. To re-run a failed release, use *Run workflow* on the Release
+workflow in the Actions tab.
 
 ## Regenerating assets
 

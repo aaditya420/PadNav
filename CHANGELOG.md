@@ -1,10 +1,8 @@
 # Changelog
 
-All notable changes to PadNav are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/).
-
-## [Unreleased]
+Releases are automatic: every merged pull request with a `feat`, `fix`, `perf` or breaking-change title publishes a new
+version, with release notes generated from the commit titles. **See
+[GitHub Releases](https://github.com/aaditya420/PadNav/releases) for the full, up-to-date history.**
 
 ## [0.1.0] - 2026-12-06
 
@@ -27,5 +25,4 @@ First public release.
   (`--menu`, `--stats`, `--exit`, `--install-autostart`, `--uninstall-autostart`, `--render-screenshots`).
 - Installer, portable zip and SHA-256 checksums.
 
-[Unreleased]: https://github.com/aaditya420/PadNav/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/aaditya420/PadNav/releases/tag/v0.1.0
