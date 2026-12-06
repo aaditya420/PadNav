@@ -21,8 +21,8 @@
 
 ## Checklist
 
-- [ ] The PR title follows Conventional Commits (e.g. `feat(stats): show PCIe link width`)
+- [ ] The PR title follows Conventional Commits (e.g. `feat(stats): show PCIe link width`) — it decides the next
+      version: `feat` → minor, `fix`/`perf` → patch, `!` → breaking, anything else → no release
 - [ ] `dotnet build -c Release` has no warnings, `dotnet test` passes and `dotnet format --verify-no-changes` is clean
 - [ ] Logic lives in `PadNav.Core` and has tests; the WPF app only wires it up
 - [ ] README / CONTRIBUTING updated if behaviour, controls or settings changed
-- [ ] `CHANGELOG.md` has an entry under **Unreleased** for user-visible changes

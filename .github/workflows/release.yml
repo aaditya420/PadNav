@@ -1,23 +1,60 @@
 name: Release
 
+# Fully automatic: every push to main (i.e. every merged PR) is checked for releasable Conventional Commits.
+# feat -> minor, fix/perf -> patch, breaking -> major (minor while on 0.x). docs/ci/chore/... don't release.
 on:
   push:
-    tags: ['v*.*.*']
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 env:
   DOTNET_NOLOGO: true
   DOTNET_CLI_TELEMETRY_OPTOUT: true
 
 jobs:
-  release:
-    name: Build & publish release
+  plan:
+    name: Plan release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      release: ${{ steps.next.outputs.release }}
+      version: ${{ steps.next.outputs.version }}
+      tag: ${{ steps.next.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # full history and tags to find the previous release
+
+      - name: Work out the next version
+        id: next
+        shell: pwsh
+        env:
+          REPOSITORY: ${{ github.repository }}
+        run: ./build/next-release.ps1 -NotesFile release-notes.md -Repository $env:REPOSITORY
+
+      - name: Keep release notes for the publish job
+        if: steps.next.outputs.release == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-notes
+          path: release-notes.md
+          retention-days: 1
+
+  publish:
+    name: Build & publish ${{ needs.plan.outputs.tag }}
+    needs: plan
+    if: needs.plan.outputs.release == 'true'
     runs-on: windows-latest
     timeout-minutes: 30
     permissions:
-      contents: write        # create the GitHub release
+      contents: write        # create the tag and the GitHub release
       id-token: write        # sign build provenance
       attestations: write    # store build provenance
     steps:
@@ -26,16 +63,6 @@ jobs:
       - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-
-      - name: Read version from tag
-        id: version
-        shell: pwsh
-        env:
-          TAG: ${{ github.ref_name }}
-        run: |
-          if ($env:TAG -notmatch '^v(\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$') { throw "Tag '$env:TAG' is not vX.Y.Z[-pre]" }
-          "version=$($Matches[1])" >> $env:GITHUB_OUTPUT
-          "prerelease=$(if ($Matches[2]) { 'true' } else { 'false' })" >> $env:GITHUB_OUTPUT
 
       - name: Test
         run: dotnet test --solution PadNav.slnx --configuration Release
@@ -47,14 +74,13 @@ jobs:
       - name: Package
         shell: pwsh
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
         run: ./build/package.ps1 -Version $env:VERSION
 
-      - name: Release notes from CHANGELOG.md
-        shell: pwsh
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: ./build/release-notes.ps1 -Version $env:VERSION -OutFile artifacts/release-notes.md
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-notes
+          path: artifacts
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@v4
@@ -63,15 +89,13 @@ jobs:
             artifacts/*.exe
             artifacts/*.zip
 
-      - name: Publish GitHub release
+      - name: Tag and publish GitHub release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
-          VERSION: ${{ steps.version.outputs.version }}
-          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          TAG: ${{ needs.plan.outputs.tag }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          SHA: ${{ github.sha }}
         run: |
           $files = Get-ChildItem artifacts -File | Where-Object { $_.Extension -in '.exe', '.zip' -or $_.Name -eq 'SHA256SUMS.txt' }
-          $flags = @('--verify-tag', '--title', "PadNav $env:VERSION", '--notes-file', 'artifacts/release-notes.md')
-          if ($env:PRERELEASE -eq 'true') { $flags += '--prerelease' }
-          gh release create $env:TAG $files.FullName @flags
+          gh release create $env:TAG $files.FullName --target $env:SHA --title "PadNav $env:VERSION" --notes-file artifacts/release-notes.md --latest
