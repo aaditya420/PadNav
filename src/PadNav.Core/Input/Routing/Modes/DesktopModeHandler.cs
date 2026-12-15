@@ -82,10 +82,10 @@ public sealed class DesktopModeHandler : IControlModeHandler
         _mouse.Reset();
     }
 
-    /// <summary>Browser "back" in browsers and Explorer (when not full screen), Esc everywhere else.</summary>
-    private void Back()
-    {
-        var fg = _foreground.Current;
-        _sink.Tap(!fg.Fullscreen && BrowserLike.Contains(fg.ProcessName) ? VirtualKeys.BrowserBack : VirtualKeys.Escape);
-    }
+    /// <summary>
+    /// Browser "back" in browsers and Explorer — also when they're full screen (e.g. a site opened as a
+    /// full-screen app window) — and Esc everywhere else.
+    /// </summary>
+    private void Back() =>
+        _sink.Tap(BrowserLike.Contains(_foreground.Current.ProcessName) ? VirtualKeys.BrowserBack : VirtualKeys.Escape);
 }

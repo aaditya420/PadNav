@@ -67,6 +67,15 @@ public sealed class InputRouterTests
     }
 
     [Fact]
+    public void B_goes_back_in_full_screen_browser_windows_too()
+    {
+        _foreground.Switch(FakeForeground.Browser with { Fullscreen = true });
+        _pad.Tap(Btn.B);
+
+        Assert.Equal(["tap:BrowserBack"], _sink.Events);
+    }
+
+    [Fact]
     public void Holding_View_and_pressing_up_changes_volume_without_task_view()
     {
         _pad.Press(Btn.View).Press(Btn.Up).Release(Btn.Up).Release(Btn.View);
