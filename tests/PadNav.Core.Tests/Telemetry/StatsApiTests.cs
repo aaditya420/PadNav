@@ -11,11 +11,11 @@ public sealed class StatsApiTests
     private static StatsSnapshot Sample()
     {
         var s = new StatsSnapshot { CpuName = "Test CPU", CpuLoad = 23.46, GpuName = "Test GPU", GpuLoad = double.NaN, MemoryLoad = 61 };
-        s.CpuDetails.Add(new("Temperature", "54 Â°C"));
+        s.CpuDetails.Add(new("Temperature", "54 °C"));
         s.CpuDetails.Add(new("Clock", "4.10 GHz"));
         s.MemoryDetails.Add(new("In use", "9.8 GB"));
         s.MemoryDetails.Add(new("Total", "16.0 GB"));
-        s.Drives.Add(new("C: Samsung SSD", "NVMe Â· 41 Â°C", "R 1 MB/s  W 2 MB/s", 3, "3%", [new("C:", 70, "320 GB free of 465 GB")]));
+        s.Drives.Add(new("C: Samsung SSD", "NVMe · 41 °C", "R 1 MB/s  W 2 MB/s", 3, "3%", [new("C:", 70, "320 GB free of 465 GB")]));
         s.Fans.Add(new("CPU fan", "900 RPM", 40, "40%"));
         return s;
     }
@@ -27,7 +27,7 @@ public sealed class StatsApiTests
 
         Assert.True(json["ok"]!.GetValue<bool>());
         Assert.Equal(23.5, json["cpu"]!["load"]!.GetValue<double>());
-        Assert.Equal("54 Â°C", json["cpu"]!["temp"]!.GetValue<string>());
+        Assert.Equal("54 °C", json["cpu"]!["temp"]!.GetValue<string>());
         Assert.Null(json["gpu"]!["load"]); // NaN (no reading) becomes null
         Assert.Equal("16.0 GB", json["mem"]!["total"]!.GetValue<string>());
     }

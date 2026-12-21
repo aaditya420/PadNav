@@ -68,16 +68,24 @@ public sealed class StatsApiServer : IDisposable
 
     private async Task RunAsync(CancellationToken ct)
     {
+        bool reportedNoAddress = false;
         while (!ct.IsCancellationRequested)
         {
-            IPAddress? address = ResolveAddress();
+            IPAddress? address = ResolveAddress(out string? problem);
             if (address == null)
             {
-                Log.Info("Stats API: no Tailscale address yet; retrying in 30 s");
+                // Log once, not every retry: Tailscale can be off for days.
+                if (!reportedNoAddress)
+                {
+                    Log.Info($"Stats API: {problem}; checking again every {RetryDelay.TotalSeconds:0} s");
+                    reportedNoAddress = true;
+                }
+
                 await Delay(RetryDelay, ct).ConfigureAwait(false);
                 continue;
             }
 
+            reportedNoAddress = false;
             try
             {
                 _listener = new TcpListener(address, _config.RemoteStatsPort);
@@ -95,6 +103,11 @@ public sealed class StatsApiServer : IDisposable
             }
             catch (Exception ex) when (ex is SocketException or ObjectDisposedException or InvalidOperationException)
             {
+                if (ct.IsCancellationRequested)
+                {
+                    break; // Dispose stopped the listener; not an error.
+                }
+
                 // Address went away (Tailscale restarted) or port in use: try again shortly.
                 Log.Error($"Stats API listener on {address}:{_config.RemoteStatsPort} stopped", ex);
                 _listener?.Stop();
@@ -103,14 +116,27 @@ public sealed class StatsApiServer : IDisposable
         }
     }
 
-    private IPAddress? ResolveAddress()
+    private IPAddress? ResolveAddress(out string? problem)
     {
+        problem = null;
         if (!string.IsNullOrWhiteSpace(_config.RemoteStatsAddress))
         {
-            return IPAddress.TryParse(_config.RemoteStatsAddress.Trim(), out var configured) ? configured : null;
+            if (IPAddress.TryParse(_config.RemoteStatsAddress.Trim(), out var configured))
+            {
+                return configured;
+            }
+
+            problem = $"remoteStatsAddress '{_config.RemoteStatsAddress}' is not a valid IP address";
+            return null;
         }
 
-        return FindTailscaleAddress();
+        var tailscale = FindTailscaleAddress();
+        if (tailscale == null)
+        {
+            problem = "no Tailscale address (is Tailscale running?)";
+        }
+
+        return tailscale;
     }
 
     private async Task HandleAsync(TcpClient client, CancellationToken ct)
@@ -140,6 +166,8 @@ public sealed class StatsApiServer : IDisposable
             }
             catch (Exception ex)
             {
+                // Top of a fire-and-forget task: anything else (e.g. a serialisation bug) would otherwise go
+                // unobserved. Log it and drop this one connection; the listener keeps serving.
                 Log.Error("Stats API request failed", ex);
             }
         }
@@ -215,14 +243,7 @@ public sealed class StatsApiServer : IDisposable
 
     private static string Error(string message) => new JsonObject { ["ok"] = false, ["error"] = message }.ToJsonString();
 
-    private static async Task Delay(TimeSpan delay, CancellationToken ct)
-    {
-        try
-        {
-            await Task.Delay(delay, ct).ConfigureAwait(false);
-        }
-        catch (OperationCanceledException)
-        {
-        }
-    }
+    /// <summary>Waits, returning early (without throwing) when <paramref name="ct"/> is cancelled.</summary>
+    private static async Task Delay(TimeSpan delay, CancellationToken ct) =>
+        await Task.Delay(delay, ct).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
 }

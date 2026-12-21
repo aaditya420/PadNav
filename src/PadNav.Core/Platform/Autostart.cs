@@ -63,7 +63,7 @@ public static class Autostart
     public static string TaskXml(string executablePath, string userId)
     {
         string exe = SecurityElement.Escape(executablePath);
-        string rundll32 = SecurityElement.Escape(Path.Combine(Environment.SystemDirectory, "rundll32.exe"));
+        string rundll32 = SecurityElement.Escape(Path.Join(Environment.SystemDirectory, "rundll32.exe"));
         string user = SecurityElement.Escape(userId);
         return $"""
             <?xml version="1.0" encoding="UTF-16"?>
