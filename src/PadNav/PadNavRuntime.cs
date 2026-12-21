@@ -20,6 +20,7 @@ internal sealed class PadNavRuntime : IDisposable
     private readonly Application _app;
     private readonly Action _restartElevated;
     private StatsService? _stats;
+    private StatsApiServer? _statsApi;
     private ForegroundMonitor? _foreground;
     private ControllerService? _controller;
     private OverlayHost? _overlay;
@@ -39,6 +40,12 @@ internal sealed class PadNavRuntime : IDisposable
 
         var config = ConfigStore.Load(AppPaths.ConfigFile);
         _stats = new StatsService(config);
+        if (config.RemoteStatsEnabled)
+        {
+            _statsApi = new StatsApiServer(_stats, config);
+            _statsApi.Start();
+        }
+
         _foreground = new ForegroundMonitor(config);
         _overlay = new OverlayHost(config, _stats);
 
@@ -77,11 +84,13 @@ internal sealed class PadNavRuntime : IDisposable
         _commands?.Dispose();
         _controller?.Dispose();
         _foreground?.Dispose();
+        _statsApi?.Dispose();
         _stats?.Dispose();
         _tray?.Dispose();
         _commands = null;
         _controller = null;
         _foreground = null;
+        _statsApi = null;
         _stats = null;
         _tray = null;
         Log.Info("PadNav stopped");
