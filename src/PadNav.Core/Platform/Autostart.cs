@@ -54,10 +54,16 @@ public static class Autostart
     /// <returns>schtasks exit code (0 = success), or -1 if the UAC prompt was declined.</returns>
     public static int Uninstall() => RunSchtasks($"/Delete /TN {TaskName} /F", elevate: !IsElevated);
 
-    /// <summary>Task definition: logon trigger for this user, highest privileges, no time limit, runs on battery.</summary>
+    /// <summary>
+    /// Task definition: logon trigger for this user, highest privileges, no time limit, runs on battery.
+    /// The exe is started through ShellExecute (rundll32 ShellExec_RunDLL) rather than directly: Task
+    /// Scheduler uses CreateProcess, which fails with ERROR_ELEVATION_REQUIRED for a uiAccess build,
+    /// while ShellExecute goes through the AppInfo service and keeps the task's elevated token.
+    /// </summary>
     public static string TaskXml(string executablePath, string userId)
     {
         string exe = SecurityElement.Escape(executablePath);
+        string rundll32 = SecurityElement.Escape(Path.Combine(Environment.SystemDirectory, "rundll32.exe"));
         string user = SecurityElement.Escape(userId);
         return $"""
             <?xml version="1.0" encoding="UTF-16"?>
@@ -89,7 +95,8 @@ public static class Autostart
               </Settings>
               <Actions Context="Author">
                 <Exec>
-                  <Command>"{exe}"</Command>
+                  <Command>"{rundll32}"</Command>
+                  <Arguments>shell32.dll,ShellExec_RunDLL "{exe}"</Arguments>
                 </Exec>
               </Actions>
             </Task>

@@ -9,6 +9,10 @@
     <RootNamespace>PadNav</RootNamespace>
     <AssemblyName>PadNav</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Opt-in UIAccess build (controller works in UAC prompts). Windows only launches a uiAccess
+         exe that is signed by a trusted certificate and installed under Program Files, so release
+         builds (unsigned) keep the plain manifest. See docs/uiaccess.md. -->
+    <ApplicationManifest Condition="'$(PadNavUiAccess)' == 'true'">app.uiaccess.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\padnav.ico</ApplicationIcon>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
     <!-- DPI awareness is declared in app.manifest on purpose (WPF app; the WinForms analyzer doesn't apply). -->

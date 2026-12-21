@@ -160,6 +160,9 @@ editing. If the file has a mistake, PadNav keeps your file untouched, uses defau
 | `invertScroll` | `false` | Flip scroll direction |
 | `rumble` | `true` | Short vibrations on menu open and mode changes |
 | `hideIdentifiers` | `false` | Hide the PC name and Wi-Fi network name on the stats screen |
+| `remoteStatsEnabled` | `false` | Serve the stats as read-only JSON (`/api/summary`) for a phone or watch. No authentication: only use on a network you trust |
+| `remoteStatsPort` | `8789` | TCP port for the stats API |
+| `remoteStatsAddress` | `""` | IPv4 address to listen on; empty = this PC's [Tailscale](https://tailscale.com/) address, found automatically |
 | `autoGameMode` | `true` | Hand the controller to games automatically |
 | `gameProcesses` | `[]` | Process names (no `.exe`) always treated as games |
 | `nonGameProcesses` | browsers, players, … | Process names never treated as games |
@@ -227,7 +230,8 @@ default device; if that app isn't running, all sound goes nowhere.
 #### The pointer doesn't work in Task Manager or installers
 
 Windows blocks input from normal apps into admin windows. Turn on *Start with Windows (as admin)* (tray icon), or use
-tray → *Restart as admin*. UAC prompts on the secure desktop can't be controlled by any app.
+tray → *Restart as admin*. UAC prompts on the secure desktop can't be controlled by any app; a self-signed UIAccess build
+can control them if you move UAC off the secure desktop — see [docs/uiaccess.md](docs/uiaccess.md) (advanced).
 
 #### The Xbox button does nothing
 
@@ -247,7 +251,8 @@ when you're done. Please include relevant log lines when you [open an issue](htt
 ## Privacy
 
 PadNav makes **no network requests** and collects **no telemetry**. Settings and logs stay in `%LOCALAPPDATA%\PadNav`.
-The only things that go online are the apps and web pages you launch from it.
+The only things that go online are the apps and web pages you launch from it. The optional stats API
+(`remoteStatsEnabled`, off by default) only answers requests on your own network; it never sends anything out.
 
 ## Building from source
 

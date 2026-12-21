@@ -38,7 +38,9 @@ public sealed class AutostartTests
         var xml = XDocument.Parse(Autostart.TaskXml(@"C:\Program Files\PadNav\PadNav.exe", @"PC\alex"));
         XNamespace ns = "http://schemas.microsoft.com/windows/2004/02/mit/task";
 
-        Assert.Equal("\"C:\\Program Files\\PadNav\\PadNav.exe\"", xml.Descendants(ns + "Command").Single().Value);
+        // Launched through ShellExecute so uiAccess builds start (CreateProcess would fail with 740).
+        Assert.EndsWith("rundll32.exe\"", xml.Descendants(ns + "Command").Single().Value);
+        Assert.Equal("shell32.dll,ShellExec_RunDLL \"C:\\Program Files\\PadNav\\PadNav.exe\"", xml.Descendants(ns + "Arguments").Single().Value);
         Assert.Equal(@"PC\alex", xml.Descendants(ns + "LogonTrigger").Single().Element(ns + "UserId")!.Value);
         Assert.Equal("HighestAvailable", xml.Descendants(ns + "RunLevel").Single().Value);
         Assert.Equal("PT0S", xml.Descendants(ns + "ExecutionTimeLimit").Single().Value);
@@ -50,7 +52,7 @@ public sealed class AutostartTests
         var xml = XDocument.Parse(Autostart.TaskXml(@"C:\Tools & Apps\PadNav.exe", "PC\\a<b"));
         XNamespace ns = "http://schemas.microsoft.com/windows/2004/02/mit/task";
 
-        Assert.Equal("\"C:\\Tools & Apps\\PadNav.exe\"", xml.Descendants(ns + "Command").Single().Value);
+        Assert.Equal("shell32.dll,ShellExec_RunDLL \"C:\\Tools & Apps\\PadNav.exe\"", xml.Descendants(ns + "Arguments").Single().Value);
         Assert.Equal("PC\\a<b", xml.Descendants(ns + "UserId").First().Value);
     }
 }
