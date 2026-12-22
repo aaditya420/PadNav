@@ -5,7 +5,8 @@
     <security>
       <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
         <!-- Runs normally when double-clicked. The optional logon task starts it elevated so the
-             virtual mouse/keyboard also work inside admin windows (Task Manager, installers). -->
+             virtual mouse/keyboard also work inside admin windows (Task Manager, installers).
+             Signed local builds can use app.uiaccess.manifest instead (-p:PadNavUiAccess=true). -->
         <requestedExecutionLevel level="asInvoker" uiAccess="false" />
       </requestedPrivileges>
     </security>

@@ -32,6 +32,8 @@ public sealed class StatsService : IDisposable
     private Thread? _thread;
     private volatile bool _active;
     private volatile bool _running = true;
+    private volatile StatsSnapshot? _latest;
+    private long _remoteUntilTicks; // UTC ticks until which remote (API) readers keep sampling alive
 
     public StatsService(AppConfig config)
     {
@@ -57,8 +59,46 @@ public sealed class StatsService : IDisposable
     public void SetActive(bool active)
     {
         _active = active;
-        if (active && _thread == null)
+        if (active)
         {
+            EnsureThread();
+        }
+    }
+
+    /// <summary>
+    /// Latest snapshot for a remote reader (the stats API). Keeps sampling for <paramref name="keepAlive"/>
+    /// after the call, and waits up to <paramref name="wait"/> for a first snapshot when none exists yet.
+    /// Returns null if no snapshot arrived in time.
+    /// </summary>
+    public StatsSnapshot? GetForRemote(TimeSpan keepAlive, TimeSpan wait)
+    {
+        long until = DateTime.UtcNow.Add(keepAlive).Ticks;
+        if (until > Interlocked.Read(ref _remoteUntilTicks))
+        {
+            Interlocked.Exchange(ref _remoteUntilTicks, until);
+        }
+
+        EnsureThread();
+        var deadline = Stopwatch.StartNew();
+        while (_latest == null && deadline.Elapsed < wait)
+        {
+            Thread.Sleep(50);
+        }
+
+        return _latest;
+    }
+
+    private bool ShouldSample => _active || DateTime.UtcNow.Ticks < Interlocked.Read(ref _remoteUntilTicks);
+
+    private void EnsureThread()
+    {
+        lock (_gate)
+        {
+            if (_thread != null)
+            {
+                return;
+            }
+
             _thread = new Thread(Loop) { IsBackground = true, Name = "PadNav stats", Priority = ThreadPriority.BelowNormal };
             _thread.Start();
         }
@@ -89,7 +129,7 @@ public sealed class StatsService : IDisposable
     {
         while (_running)
         {
-            if (!_active)
+            if (!ShouldSample)
             {
                 Thread.Sleep(150);
                 continue;
@@ -98,7 +138,9 @@ public sealed class StatsService : IDisposable
             var started = Stopwatch.StartNew();
             try
             {
-                Updated?.Invoke(CollectNow());
+                var snapshot = CollectNow();
+                _latest = snapshot;
+                Updated?.Invoke(snapshot);
             }
             catch (Exception ex)
             {

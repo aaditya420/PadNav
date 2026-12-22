@@ -31,6 +31,20 @@ public sealed class AppConfig
     /// <summary>Hide the PC name and Wi-Fi network name on the stats screen (handy when streaming).</summary>
     public bool HideIdentifiers { get; set; }
 
+    // ---- Remote stats API ----
+
+    /// <summary>
+    /// Serve the stats snapshot as read-only JSON over HTTP, for a phone or watch on your private network.
+    /// Off by default. There is no authentication, so only listen on a network you trust (see <see cref="RemoteStatsAddress"/>).
+    /// </summary>
+    public bool RemoteStatsEnabled { get; set; }
+
+    /// <summary>TCP port for the stats API.</summary>
+    public int RemoteStatsPort { get; set; } = 8789;
+
+    /// <summary>IPv4 address to listen on. Empty means this PC's Tailscale address (100.64.0.0/10), found automatically.</summary>
+    public string RemoteStatsAddress { get; set; } = "";
+
     // ---- Game detection ----
 
     /// <summary>Hand the controller to games automatically.</summary>
